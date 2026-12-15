@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GiftCraft — демо Telegram Mini App</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Боковая шпаргалка для Mac (на телефоне скрыта, открывается кнопками «?») -->
+  <aside class="desktop-guide" aria-label="Шпаргалка по проекту">
+    <h2>Шпаргалка (для тебя)</h2>
+    <p class="guide-sub">
+      Справа — то, как наш сервис будет выглядеть <b>внутри Telegram</b> на iPhone.
+      Нажимай на любое непонятное слово ниже — объясню в двух фразах.
+    </p>
+    <div class="guide-chips" id="guideChips"></div>
+    <div class="guide-answer" id="guideAnswer">
+      <strong>Нажми на термин выше</strong>
+      Здесь появится простое объяснение без программистского жаргона. Внутри самого приложения тоже есть круглые кнопки «?».
+    </div>
+    <div class="guide-answer">
+      <strong>Что попробовать за 2 минуты:</strong>
+      <ol class="guide-steps">
+        <li>Нажми на пустой слот <b>«+»</b> и добавь 4-го мишку — посмотри, как меняется шанс.</li>
+        <li>Переключи серию на <b>«Кибер-кот»</b> и нажми <b>«Подобрать 4 дешёвых»</b> — увидишь, когда расчёт «в плюс».</li>
+        <li>Нажми <b>«Пробный бросок»</b> — это безопасный симулятор.</li>
+        <li>Открой вкладку <b>«Вишлист»</b> и переключи вид на <b>«Как видит друг»</b>.</li>
+        <li>Во вкладке <b>«Алерты»</b> нажми на колокольчик и попробуй тестовую подписку <b>Pro</b>.</li>
+      </ol>
+    </div>
+  </aside>
+
+  <!-- Рамка Telegram Mini App -->
+  <main class="phone-shell" id="phoneShell">
+    <!-- Всплывающее уведомление (как пуш от Telegram) -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Верхняя шапка, как в Telegram Mini App -->
+    <header class="tg-chrome">
+      <button class="tg-chrome-btn" id="btnHelpAll" title="Открыть словарь">? Словарь</button>
+      <div class="tg-chrome-title">
+        <b>GiftCraft</b>
+        <span id="chromeSubtitle">мини-приложение</span>
+      </div>
+      <div class="tg-chrome-actions">
+        <button class="tg-chrome-btn" id="btnLang" title="Switch language">EN</button>
+        <button class="tg-chrome-btn" id="btnTheme" title="Сменить тему">☀️</button>
+      </div>
+    </header>
+
+    <!-- Полоска безопасности и демо-режима -->
+    <div class="demo-strip">
+      <span id="demoStripText">ДЕМО · примерные цены</span>
+      <button class="readonly-pill" data-help="readonly">
+        <span aria-hidden="true">●</span>
+        <span id="readonlyText">Только просмотр</span>
+      </button>
+    </div>
+
+    <!-- Прокручиваемое содержимое -->
+    <div class="app-scroll">
+      <!-- ВКЛАДКА 1: КРАФТ -->
+      <section class="tab-panel active" id="panel-craft">
+        <div class="card">
+          <div class="section-head">
+            <h1 class="section-title">
+              <span id="craftHeading">Калькулятор крафта</span>
+              <button class="help-dot" data-help="craft" aria-label="Что такое крафт">?</button>
+            </h1>
+            <button class="link-btn" id="btnClearSlots">Очистить</button>
+          </div>
+
+          <div class="pill-row" id="collectionPills"></div>
+          <div style="height: 11px"></div>
+
+          <div class="slots-grid" id="slotsGrid"></div>
+
+          <div class="btn-row">
+            <button class="btn btn-soft" id="btnAutoPick">Подобрать 4 дешёвых</button>
+          </div>
+        </div>
+
+        <div class="card" id="craftResultCard"></div>
+
+        <p class="disclaimer" id="craftDisclaimer">
+          Примерные демо-цены и шансы. Это справочная математика, а не гарантия выигрыша или совет к покупке.
+        </p>
+      </section>
+
+      <!-- ВКЛАДКА 2: ВИШЛИСТ -->
+      <section class="tab-panel" id="panel-wishlist">
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">
+              <span id="wishHeading">Вишлист и профиль</span>
+              <button class="help-dot" data-help="wishlist" aria-label="Зачем вишлист">?</button>
+            </h2>
+          </div>
+          <div class="segment" style="margin-bottom: 12px">
+            <button id="wishModeOwner" class="active">Я (владелец)</button>
+            <button id="wishModeFriend">Как видит друг</button>
+          </div>
+
+          <div class="profile-banner">
+            <div class="avatar">Я</div>
+            <div class="profile-info">
+              <b id="wishProfileName">Мой профиль</b>
+              <span id="wishProfileSub"></span>
+            </div>
+          </div>
+
+          <div id="wishSecretHint"></div>
+
+          <div class="btn-row" id="wishOwnerActions">
+            <button class="btn btn-primary" id="btnShareWish">Скопировать ссылку</button>
+            <button class="btn btn-soft" id="btnAddWish">+ Добавить</button>
+          </div>
+        </div>
+
+        <div class="wish-grid" id="wishGrid"></div>
+
+        <div class="viral-footer" id="viralFooter"></div>
+      </section>
+
+      <!-- ВКЛАДКА 3: АЛЕРТЫ И PRO -->
+      <section class="tab-panel" id="panel-alerts">
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title" id="alertsHeading">Уведомления о лотах</h2>
+            <span style="font-size: 12px; color: var(--text-muted)" id="alertsLimitLabel"></span>
+          </div>
+          <div id="alertsList"></div>
+          <button class="btn btn-primary" style="width: 100%" id="btnNewAlert">+ Создать уведомление</button>
+        </div>
+
+        <div class="card pro-banner" id="proCard"></div>
+
+        <p class="disclaimer" id="alertsDisclaimer">
+          Нажми на колокольчик рядом с уведомлением, чтобы увидеть, как бот пришлёт сообщение о найденном подарке.
+        </p>
+      </section>
+    </div>
+
+    <!-- Нижние вкладки -->
+    <nav class="tabbar" aria-label="Навигация">
+      <button class="tab-btn active" data-tab="craft">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/>
+        </svg>
+        <span data-i18n="tabCraft">Крафт</span>
+      </button>
+      <button class="tab-btn" data-tab="wishlist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>
+        </svg>
+        <span data-i18n="tabWish">Вишлист</span>
+      </button>
+      <button class="tab-btn" data-tab="alerts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+        </svg>
+        <span data-i18n="tabAlerts">Алерты</span>
+      </button>
+    </nav>
+
+    <!-- Шторка выбора подарка -->
+    <div class="sheet-backdrop" id="pickerBackdrop">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="section-head" style="margin-bottom: 0">
+          <h3 class="section-title" id="pickerTitle">Выбрать подарок</h3>
+          <button class="link-btn" data-close="pickerBackdrop">Готово</button>
+        </div>
+        <div class="segment" id="pickerSourceSeg">
+          <button id="pickerTabOwned" class="active">Мои (демо)</button>
+          <button id="pickerTabAll">Весь каталог</button>
+        </div>
+        <div class="sheet-list" id="pickerList"></div>
+      </div>
+    </div>
+
+    <!-- Шторка создания алерта -->
+    <div class="sheet-backdrop" id="alertBackdrop">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="section-head" style="margin-bottom: 2px">
+          <h3 class="section-title">Новое уведомление</h3>
+          <button class="link-btn" data-close="alertBackdrop">Отмена</button>
+        </div>
+        <div class="form-field">
+          <label for="alertCol">Коллекция</label>
+          <select id="alertCol"></select>
+        </div>
+        <div class="form-field">
+          <label for="alertBg">Фон (цвет)</label>
+          <select id="alertBg"></select>
+        </div>
+        <div class="form-field">
+          <label for="alertSym">Символ (узор)</label>
+          <select id="alertSym"></select>
+        </div>
+        <div class="form-field">
+          <label for="alertPrice">Написать, если дешевле (TON)</label>
+          <input type="number" id="alertPrice" min="0.5" step="0.1" value="3.0" />
+        </div>
+        <button class="btn btn-primary" id="btnSaveAlert">Сохранить уведомление</button>
+      </div>
+    </div>
+
+    <!-- Шторка словаря / подсказки -->
+    <div class="sheet-backdrop" id="helpBackdrop">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="section-head" style="margin-bottom: 2px">
+          <h3 class="section-title" id="helpTitle">Подсказка</h3>
+          <button class="link-btn" data-close="helpBackdrop">Понятно</button>
+        </div>
+        <div class="sheet-list" id="helpBody"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://telegram.org/js/telegram-web-app.js" async id="tgSdkScript"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
